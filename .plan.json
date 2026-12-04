@@ -1,0 +1,275 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Der Elternverein bekommt eine öffentliche Mitfahrbörse für Auswärtsspiele der Jugendmannschaften, ohne Login. Mitglieder tragen ein Fahrtangebot ein: Mitgliedsnummer, Name, Telefon, E-Mail, Spiel aus der Spielliste, Abfahrtsort und freie Plätze. Das Angebot wird nur gespeichert, wenn die Mitgliedsnummer zu einem Mitglied passt. Die Liste aller Angebote ist für alle sichtbar, mit Name, Telefon und E-Mail. Wer das möchte, kreuzt an, dass die Telefonnummer nicht angezeigt wird. Abgelaufene Spiele erscheinen nicht mehr.",
+    "outside_users": [
+      {
+        "who": "Vereinsmitglieder (Eltern)",
+        "does": "tragen Fahrtangebote mit ihrer Mitgliedsnummer ein und sehen die Liste aller Angebote zu kommenden Spielen"
+      }
+    ],
+    "roles": [
+      "Vereinsvorstand (pflegt Mitglieder und Spiele)",
+      "Mitglied (bietet Fahrten an)"
+    ],
+    "main_tasks": [
+      "Fahrt für ein Spiel anbieten",
+      "Angebote ansehen und Fahrer direkt kontaktieren",
+      "Spiele und Mitglieder pflegen"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Vereinsvorstand (pflegt Mitglieder und Spiele)",
+        "role": "datenverarbeitung",
+        "apps": [
+          "mitglieder",
+          "spiele",
+          "fahrtangebote"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "fahrt-anbieten",
+      "label": {
+        "de": "Fahrt anbieten",
+        "en": "Offer a ride"
+      },
+      "description": "Ein Vorstandsmitglied trägt für ein Mitglied ein Fahrtangebot zu einem kommenden Spiel ein, mit Kontaktdaten, Abfahrtsort und freien Plätzen.",
+      "priority": "nice",
+      "writes": [
+        {
+          "entity": "fahrtangebote",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "spiel": "picked",
+            "mitgliedsnummer": "user",
+            "vorname": "user",
+            "nachname": "user",
+            "telefon": "user",
+            "telefon_verbergen": "user",
+            "email": "user",
+            "abfahrtsort": "user",
+            "freie_plaetze": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `fahrt-anbieten` — Fahrt anbieten\nEin Vorstandsmitglied trägt für ein Mitglied ein Fahrtangebot zu einem kommenden Spiel ein, mit Kontaktdaten, Abfahrtsort und freien Plätzen.\n\n## Your hook — import it, never rebuild what it owns\n`import { useFahrtAnbietenFlow } from '@/lib/journey/flows/FahrtAnbieten';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: spiel), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Kommendes Spiel aus der Spielliste wählen\n2. Mitgliedsnummer, Name, Telefon und E-Mail eintragen\n3. Abfahrtsort und freie Plätze angeben\n4. Optional ankreuzen, dass die Telefonnummer nicht öffentlich angezeigt wird\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `fahrtangebote`:\n    - `spiel`: from the record the user picks in this flow\n    - `mitgliedsnummer`: the user enters it (bind it through the layer: form.field/…)\n    - `vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `telefon`: the user enters it (bind it through the layer: form.field/…)\n    - `telefon_verbergen`: the user enters it (bind it through the layer: form.field/…)\n    - `email`: the user enters it (bind it through the layer: form.field/…)\n    - `abfahrtsort`: the user enters it (bind it through the layer: form.field/…)\n    - `freie_plaetze`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `spiele` columns spieltermin, mannschaft, gegner, austragungsort\n\n## Success page\n- shows: `fahrtangebote.spiel`, `fahrtangebote.abfahrtsort`, `fahrtangebote.freie_plaetze`\n\n## Never write these — another flow or a tool owns them\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "mitfahrboerse",
+      "purpose": "Mitglieder bieten ohne Login eine Fahrt zu einem kommenden Spiel an: Sie geben ihre Mitgliedsnummer, Namen, Telefon, E-Mail, Abfahrtsort und freie Plätze an und wählen das Spiel aus der Spielliste. Mit einem Häkchen verbergen sie ihre Telefonnummer. Die Seite zeigt allen die Liste der Fahrtangebote mit Name, Telefon und E-Mail. Es erscheinen nur Spiele, die noch nicht vorbei sind.",
+      "designed": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "spiele",
+          "columns": [
+            "spieltermin",
+            "mannschaft",
+            "gegner",
+            "austragungsort"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "spieltermin",
+                "op": "gte",
+                "value": {
+                  "rel": "now"
+                }
+              }
+            ]
+          },
+          "max_records": null
+        },
+        {
+          "entity": "fahrtangebote",
+          "columns": [
+            "spiel",
+            "vorname",
+            "nachname",
+            "telefon",
+            "telefon_verbergen",
+            "email",
+            "abfahrtsort",
+            "freie_plaetze"
+          ],
+          "filter": null,
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "fahrtangebote",
+          "fields": {
+            "spiel": "picked",
+            "mitgliedsnummer": "user",
+            "vorname": "user",
+            "nachname": "user",
+            "telefon": "user",
+            "telefon_verbergen": "user",
+            "email": "user",
+            "abfahrtsort": "user",
+            "freie_plaetze": "user"
+          },
+          "fixed": {},
+          "multiple": false,
+          "show_when": [],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": {
+        "entity": "fahrtangebote",
+        "fields": [
+          {
+            "key": "mitgliedsnummer",
+            "required": true
+          },
+          {
+            "key": "vorname",
+            "required": true
+          },
+          {
+            "key": "nachname",
+            "required": true
+          },
+          {
+            "key": "telefon",
+            "required": true
+          },
+          {
+            "key": "telefon_verbergen",
+            "required": false
+          },
+          {
+            "key": "email",
+            "required": true
+          },
+          {
+            "key": "abfahrtsort",
+            "required": true
+          },
+          {
+            "key": "freie_plaetze",
+            "required": true
+          }
+        ],
+        "linkRef": null,
+        "shownRef": "spiel",
+        "subject": {
+          "entity": "spiele",
+          "parentRef": null,
+          "mode": "all",
+          "conditions": [],
+          "maxRecords": null,
+          "title": "mannschaft",
+          "body": [
+            "gegner",
+            "austragungsort"
+          ],
+          "scopedByDoor": false
+        },
+        "keyField": null,
+        "deviceFields": [],
+        "entries": {
+          "columns": [
+            "vorname",
+            "nachname",
+            "telefon",
+            "telefon_verbergen",
+            "email",
+            "abfahrtsort",
+            "freie_plaetze"
+          ],
+          "by": "shown",
+          "ref": "spiel"
+        },
+        "reads": {
+          "spiele": [],
+          "fahrtangebote": [
+            "spiel"
+          ]
+        },
+        "unheld": [
+          {
+            "id": "c-freie-plaetze-positiv",
+            "kind": "custom",
+            "why": "the page does not check this rule before sending"
+          }
+        ],
+        "systemFields": [],
+        "multiRef": null,
+        "parent": null,
+        "children": null,
+        "previews": [],
+        "overview": null,
+        "choices": []
+      },
+      "brief": "# Public page `mitfahrboerse`\nMitglieder bieten ohne Login eine Fahrt zu einem kommenden Spiel an: Sie geben ihre Mitgliedsnummer, Namen, Telefon, E-Mail, Abfahrtsort und freie Plätze an und wählen das Spiel aus der Spielliste. Mit einem Häkchen verbergen sie ihre Telefonnummer. Die Seite zeigt allen die Liste der Fahrtangebote mit Name, Telefon und E-Mail. Es erscheinen nur Spiele, die noch nicht vorbei sind.\n\n## Your hook — import it, never rebuild what it owns\n`import { useMitfahrboersePage } from '@/lib/journey/pages/Mitfahrboerse';` — loading through the page's door, the forms, the choices, the links between the records of one send, the key and the device code, computed values, the draft, the send and the sent state are GENERATED from this plan. Write ONLY the surface from the blocks (`PublicShell`, one card or `IntentWizardShell` + `WizardStep` + `StepNav`, `Bound`, `ChoiceGroup`, `ChoiceChecks`, `ListEntries`, `SummaryStep`, `SuccessStep`) and the words. Write NO surface fragment: the declaration comes from the plan.\n- `const page = useMitfahrboersePage({ check });` — `page.state`: loading · unavailable · missing-link · open · sent\n- `fahrtangebote` — `page.forms.fahrtangebote`: `<Bound form={…} name=\"…\" />` for `mitgliedsnummer`, `vorname`, `nachname`, `telefon`, `telefon_verbergen`, `email`, `abfahrtsort`, `freie_plaetze`\n  - `spiel`: a choice of `spiele` — `<ChoiceGroup {...page.pick('fahrtangebote', 'spiel')!} />`\n- shows `spiele` (`page.lists.spiele.records`, columns `spieltermin`, `mannschaft`, `gegner`, `austragungsort`) — read values with `fieldText(r, key)` from '@/lib/journey'\n- shows `fahrtangebote` (`page.lists.fahrtangebote.records`, columns `spiel`, `vorname`, `nachname`, `telefon`, `telefon_verbergen`, `email`, `abfahrtsort`, `freie_plaetze`) — read values with `fieldText(r, key)` from '@/lib/journey'\n- send: `await page.send()` (false = a field is missing, its error stands at the field); after it `page.state === 'sent'`, `page.sent.sent` holds the answers as sent, `page.another()` starts again\n- THE PAGE'S OWN CHECKS — pass `check` (fresh reads before every send; return the sentence that refuses, or null): custom `c-freie-plaetze-positiv` „Bitte mindestens einen freien Platz angeben.“\n- Never call useStepForm, useJourneySubmit, useLiveList, useRecordSearch, createPublicPort, usePublicPage, never import '@/lib/publicClient', never fetch — check-public refuses them next to the hook.\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "mitgliedsnummer-pruefen",
+      "purpose": "Läuft nach dem Anlegen eines Fahrtangebots und vergleicht dessen Mitgliedsnummer mit der Mitgliederliste. Passt keine Mitgliedsnummer, wird das Angebot wieder gelöscht, es bleibt also nur gespeichert, wenn die Nummer stimmt. Es werden keine eingegebenen Werte verändert."
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Spiele und Mitglieder verwalten",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Angebote durchsuchen und sortieren",
+      "feature": "search_filter"
+    }
+  ],
+  "ownership": {
+    "fahrtangebote": {
+      "spiel": "intent:fahrt-anbieten",
+      "mitgliedsnummer": "intent:fahrt-anbieten",
+      "vorname": "intent:fahrt-anbieten",
+      "nachname": "intent:fahrt-anbieten",
+      "telefon": "intent:fahrt-anbieten",
+      "telefon_verbergen": "intent:fahrt-anbieten",
+      "email": "intent:fahrt-anbieten",
+      "abfahrtsort": "intent:fahrt-anbieten",
+      "freie_plaetze": "intent:fahrt-anbieten"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Kommende Spiele mit Anzahl der Fahrtangebote",
+      "Neue Fahrtangebote und freie Plätze je Spiel"
+    ],
+    "hints": [
+      "Mitgliederliste aktuell halten, da die Mitgliedsnummer geprüft wird",
+      "Spiele mit Datum und Uhrzeit anlegen, damit vergangene automatisch ausgeblendet werden"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}

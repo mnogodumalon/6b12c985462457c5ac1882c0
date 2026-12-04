@@ -1,0 +1,31 @@
+{
+  "pages": {
+    "en": {
+      "Alle Spiele haben Fahrten": "All games have rides",
+      "Als Nächstes spielt {0} ({1}) — für {2} fehlt noch eine Mitfahrgelegenheit.": "Next game: {0} ({1}) — {2} still needs a ride.",
+      "Als Nächstes spielt {0} ({1}) — {2} freie Plätze sind angeboten.": "Next game: {0} ({1}) — {2} free seats offered.",
+      "Angeboten für kommende Spiele": "Offered for upcoming games",
+      "Bearbeiten": "Edit",
+      "E-Mail": "E-mail",
+      "Fahrt anbieten": "Offer ride",
+      "Freie Plätze": "Free seats",
+      "In den nächsten 7 Tagen": "In the next 7 days",
+      "Keine Spiele in den nächsten 7 Tagen": "No games in the next 7 days",
+      "Kommende Spiele ohne Mitfahrgelegenheit": "Upcoming games without a ride",
+      "Mitglied anlegen": "Create member",
+      "Neue Fahrtangebote": "New ride offers",
+      "Noch keine Fahrt": "No ride yet",
+      "Noch keine Fahrtangebote für kommende Spiele.": "No ride offers for upcoming games yet.",
+      "Noch keine Mitglieder — die Mitgliedsnummer wird beim Anbieten geprüft.": "No members yet — the membership number is verified when offering a ride.",
+      "Noch keine kommenden Spiele — lege das nächste Spiel an, damit Fahrten angeboten werden können.": "No upcoming games yet — create the next game so rides can be offered.",
+      "Nr.": "No.",
+      "Ohne Fahrtangebot": "Without ride offer",
+      "Plätze": "Seats",
+      "Spiel anlegen": "Create game",
+      "Spiele diese Woche": "Games this week",
+      "steht in den nächsten Tagen an und hat noch kein Fahrtangebot.": "is coming up in the next few days and has no ride offer yet.",
+      "{0} · {1} freie Plätze": "{0} · {1} free seats"
+    }
+  },
+  "v": 1
+}
